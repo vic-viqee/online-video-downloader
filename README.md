@@ -30,6 +30,9 @@ Built-in error handling
 
 Sends a Windows desktop notification when complete (optional)
 
+Browser cookie support
+Passes cookies from your browser to yt-dlp, bypassing YouTube anti-bot checks and 429 errors.
+
 Requirements
 
 Make sure you have the following installed. If you do not, follow the steps below.
@@ -104,6 +107,9 @@ chmod +x online-downloader.sh
 
 Step 3 — Run It
 ./online-downloader.sh
+
+Step 3a — Browser Cookies (recommended for YouTube)
+When prompted, choose to use cookies from your browser. Select your browser (Chrome, Firefox, Edge, Brave, Opera, or Chromium). yt-dlp will extract session cookies and include them with requests, which prevents 429 "Too Many Requests" and "Sign in to confirm you are not a bot" errors on YouTube.
 
 Step 4 — Follow the On-Screen Prompts
 

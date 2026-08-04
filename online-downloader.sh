@@ -7,6 +7,7 @@
 # - Custom save directory
 # - Creates folders for playlists and auto-numbers items
 # - Optional Windows notifications
+# - Browser cookie support (--cookies-from-browser) for sites that require authentication
 
 # === Function: Send Windows notification ===
 notify() {
@@ -31,7 +32,36 @@ select TYPE in "Playlist/Collection" "Single Video"; do
     esac
 done
 
+# === Ask about browser cookies ===
+COOKIE_FLAG=""
+echo ""
+echo "Use cookies from a browser? (helps bypass YouTube anti-bot checks)"
+select COOKIE_CHOICE in "Yes - use cookies from browser" "No - skip cookies"; do
+    case $COOKIE_CHOICE in
+        "Yes - use cookies from browser" )
+            echo ""
+            echo "Select your browser:"
+            select BROWSER in "Chrome" "Firefox" "Edge" "Brave" "Opera" "Chromium"; do
+                case $BROWSER in
+                    "Chrome" ) COOKIE_FLAG="--cookies-from-browser chrome"; break;;
+                    "Firefox" ) COOKIE_FLAG="--cookies-from-browser firefox"; break;;
+                    "Edge" ) COOKIE_FLAG="--cookies-from-browser edge"; break;;
+                    "Brave" ) COOKIE_FLAG="--cookies-from-browser brave"; break;;
+                    "Opera" ) COOKIE_FLAG="--cookies-from-browser opera"; break;;
+                    "Chromium" ) COOKIE_FLAG="--cookies-from-browser chromium"; break;;
+                    * ) echo "Invalid choice. Please select a browser.";;
+                esac
+                [[ -n "$COOKIE_FLAG" ]] && break
+            done
+            break;;
+        "No - skip cookies" )
+            COOKIE_FLAG=""
+            break;;
+    esac
+done
+
 # === Ask quality (video/audio) ===
+echo ""
 echo "Choose format:"
 select FORMAT in "Best available" "1080p" "720p" "Audio only (MP3)"; do
     case $FORMAT in
@@ -63,6 +93,11 @@ YT_OPTIONS=(
     --download-archive "$OUTPUT_DIR/downloaded.txt"
     -o "$TEMPLATE"
 )
+
+# Add cookie flag if selected
+if [[ -n "$COOKIE_FLAG" ]]; then
+    YT_OPTIONS+=( $COOKIE_FLAG )
+fi
 
 # Audio-only mode
 if [ "$AUDIO_ONLY" = true ]; then
