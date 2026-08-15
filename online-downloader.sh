@@ -72,6 +72,17 @@ select FORMAT in "Best available" "1080p" "720p" "Audio only (MP3)"; do
     esac
 done
 
+# === Ask about subtitles ===
+echo ""
+echo "Download subtitles?"
+select SUB_CHOICE in "No" "Yes (English)"; do
+    case $SUB_CHOICE in
+        "Yes (English)" ) DOWNLOAD_SUBS=true; break;;
+        "No" ) DOWNLOAD_SUBS=false; break;;
+        * ) echo "Invalid choice.";;
+    esac
+done
+
 # === Ask save location ===
 read -p "Enter save directory (default: ~/Downloads): " OUTPUT_DIR
 OUTPUT_DIR=${OUTPUT_DIR:-"$HOME/Downloads"}
@@ -89,10 +100,13 @@ fi
 YT_OPTIONS=(
     -f "$YT_FORMAT"
     --merge-output-format mp4
-    --embed-subs --sub-langs "en.*"
     --download-archive "$OUTPUT_DIR/downloaded.txt"
     -o "$TEMPLATE"
 )
+
+if [ "$DOWNLOAD_SUBS" = true ]; then
+    YT_OPTIONS+=( --embed-subs --sub-langs "en.*" )
+fi
 
 # Add cookie flag if selected
 if [[ -n "$COOKIE_FLAG" ]]; then
